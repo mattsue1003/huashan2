@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主持人手卡</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            touch-action: manipulation; /* Disable double-tap zoom on mobile */
+        }
+        .cue-card {
+            -webkit-transform: translateZ(0); /* Promotes the element to its own layer to prevent flickering on transitions */
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .prose {
+            max-width: 100%;
+        }
+        .prose p {
+            margin-bottom: 1em;
+        }
+        .prose h2, .prose h3 {
+            margin-bottom: 0.5em;
+            margin-top: 1em;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="cueCardContainer" class="w-full max-w-2xl bg-white rounded-2xl shadow-lg p-6 md:p-8 relative overflow-hidden">
+        <!-- Cue cards will be dynamically inserted here -->
+    </div>
+
+    <div class="mt-6 w-full max-w-2xl flex items-center justify-between">
+        <button id="prevBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105 disabled:bg-gray-300 disabled:cursor-not-allowed disabled:transform-none">
+            上一張
+        </button>
+        <div id="cardCounter" class="text-gray-600 font-semibold text-lg">
+            <!-- Counter will be updated by JS -->
+        </div>
+        <button id="nextBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105 disabled:bg-gray-300 disabled:cursor-not-allowed disabled:transform-none">
+            下一張
+        </button>
+    </div>
+
+    <script>
+        const scriptData = [
+            {
+                time: "11:00 - 11:30",
+                title: "長輩報到 & 準備",
+                script: `
+                    <h3 class="text-xl font-bold text-red-600">主持人注意事項 (不需讀出)</h3>
+                    <ul class="list-disc pl-6 mt-2 text-gray-700">
+                        <li>對主持人稿</li>
+                        <li>講解活動流程</li>
+                        <li>活動走位和彩排</li>
+                        <li>主持人簡單介紹今日活動</li>
+                    </ul>
+                `
+            },
+            {
+                time: "11:30 - 11:35",
+                title: "主持人開場",
+                script: `
+                    <p>（音樂下）現場的帥哥美女、阿公阿嬤，大家午安，大家好！</p>
+                    <p>我是今天的主持人 葉孟修！哇～看到大家這麼熱情，我的心臟都快跳出來了！先問一下，大家今天開不開心啊？<span class="text-red-500 font-bold">（等候回應）</span>...聽不太到喔，是不是午餐還沒吃飽？待會好料馬上來！再給我一次最大的歡呼聲好不好！👏👏👏</p>
+                    <p>歡迎大家來到 華山基金會 2025 愛老人．中秋亮起來餐會！今天，就是要讓大家吃飽飽、笑開懷，把所有煩惱都丟掉！</p>
+                    <p>說到華山基金會，就像我們的老朋友一樣，27年來，不管颳風下雨，總是陪在我們三失長輩身邊，讓獨居的阿公阿嬤，心裡暖暖的、生活更安心。</p>
+                    <p>今天的活動可以說是我們長輩界的『達人秀』！等一下有國寶級的人瑞樂團，他們的年紀加起來，可能比這棟建築還老，但活力絕對不輸少年兄！還有我們多才多藝的謝奶奶要帶來精彩的歌仔戲，更有魔術大師要來變魔術！保證讓大家眼睛一亮！</p>
+                     <p class="font-bold">這麼棒的活動，當然要感謝我們最強的後盾！讓我們用最熱烈的掌聲，歡迎主辦單位：</p>
+                    <p><span class="font-semibold">張榮發慈善基金會</span><br>董事長 吳景明<br>高級專員 劉孟芬<br>課長 江育信<br>課長 陳家慶</p>
+                    <p><span class="font-semibold">華山基金會</span><br>基北桃苗區站長 高昀琪<br>北市馬祖縣站長 陳延平</p>
+                    <p>好啦！話不多說，準備好你的掌聲，跟著我一起HIGH起來、亮起來，度過一個最難忘的中秋派對！</p>
+                `
+            },
+            {
+                time: "11:35 - 11:40",
+                title: "人瑞打擊樂",
+                script: `
+                    <p>各位！接下來這組表演者，出場可能需要一點時間...因為他們的年紀加起來，真的可以繞地球好幾圈了！開玩笑的啦！</p>
+                     <p>讓我先問一下，現場的阿公阿嬤，你們覺得自己年輕嗎？<span class="text-red-500 font-bold">（等候回應）</span>覺得自己是『少年仔』的請舉手我看一下！很好！等一下這群平均100歲的『不老頑童』就要來跟大家比一下活力了！</p>
+                    <p>他們使用的樂器也很特別，奶粉罐、桿麵棍都可以是他們的樂器，這告訴我們，只要有心，人人都可以是音樂家！</p>
+                    <p>今天他們要帶來一首大家絕對沒聽過的「人瑞特別版」金曲！讓我們用最最最熱烈的掌聲，歡迎 <span class="font-bold">人瑞打擊樂團！</span> 👏👏👏</p>
+                     <p><span class="text-red-500 font-bold">（主持人帶動）</span>等一下老師會帶大家一起動起來喔，旁邊的朋友如果打瞌睡，記得把他叫醒一起拍手！</p>
+                    <hr class="my-4">
+                    <h3 class="text-lg font-bold text-red-600">成員介紹 (視情況互動，可以加點趣味稱號)：</h3>
+                    <ul class="list-disc pl-5 mt-2">
+                        <li><span class="font-semibold">92歲的『不老義工』楊東隆爺爺</span>，聽說做義工是維持青春的秘訣喔！</li>
+                        <li><span class="font-semibold">95歲的『人間國寶』許吳菊妹奶奶</span>，這雙手不只會打鼓，還會繡花裁縫，太厲害了！</li>
+                        <li><span class="font-semibold">102歲的『鐵馬王子』朱老土爺爺</span>，會自己騎腳踏車買菜，我可能到80歲都做不到！</li>
+                        <li><span class="font-semibold">105歲的『超級開心果』方朝才爺爺</span>，風雨無阻來練習，他的歌聲比我的還宏亮！</li>
+                        <li><span class="font-semibold">106歲的『暖男代表』朱一省爺爺</span>，不只自己運動，還會照顧同學，真是太暖了！</li>
+                    </ul>
+                     <hr class="my-4">
+                     <h3 class="text-lg font-bold text-red-600">表演流程提醒：</h3>
+                     <p>音樂在2分00秒時，老師會邀請台下長輩跟著台上一起拍手律動，需麻煩主持人在1分55秒用麥克風提示，請現場義工和其他台下長者準備一起跟著台上節奏擊掌。</p>
+                `
+            },
+            {
+                time: "11:40 - 11:50",
+                title: "贊助單位受贈",
+                script: `
+                    <p>哇～掌聲不要停！我們的爺爺奶奶是不是太強了！這活力，連我這個年輕人都自嘆不如啊！</p>
+                    <p>一場完美的活動，就像一桌好菜，需要很多人一起幫忙。我們除了有最棒的表演者，還有最強大的『總鋪師』在背後支持！</p>
+                    <p>沒有他們，我們今天就沒辦法歡聚一堂。首先，讓我們邀請華山基金會北市馬祖縣主管 陳延平上台致詞，掌聲鼓勵！</p>
+                    <p class="text-center font-bold my-4">（...陳延平主管致詞...）</p>
+                    <p>接下來，這位更是重量級的貴賓！讓我們用比剛剛還要大三倍的掌聲，歡迎 張榮發基金會董事長 吳景明 上台致詞！</p>
+                    <p class="text-center font-bold my-4">（...吳景明董事長致詞...）</p>
+                    <p>感謝董事長的鼓勵！請董事長留步，我們要代表所有長輩，向您表達最深的感謝！</p>
+                    <p>邀請華山基金會 陳延平主管上台，代表我們頒發感謝狀！</p>
+                    <p class="text-center font-bold my-4">（儀式進行，準備拍照！攝影師大哥，這邊喔！）</p>
+                `
+            },
+            {
+                time: "11:50 - 12:15",
+                title: "防詐宣導",
+                script: `
+                    <p>各位親愛的長輩，接下來這個環節非常重要！我們要來玩一個『大家來找碴』的遊戲，不過我們要找的不是碴，是『詐騙』！</p>
+                    <p>現在的壞人花樣百出，我們要比他們更聰明！今天，凱基人壽的『防詐突擊隊』就要來傳授我們幾招武功秘笈，保護好我們辛苦存下來的養老金！</p>
+                    <p>大家耳朵要豎起來囉！讓我們用熱烈的掌聲歡迎凱基人壽！</p>
+                    <p class="text-center font-bold my-4">（...凱基人壽短劇表演...）</p>
+                    <p>謝謝凱基人壽！太實用了！大家有沒有學起來？<span class="text-red-500 font-bold">（等候回應）</span>以後接到奇怪的電話，就要像剛剛演的一樣，勇敢說「不」喔！</p>
+                    <p class="text-center font-bold my-4">（請凱基人壽所有同仁手持手拿板拍大合照）</p>
+                `
+            },
+            {
+                time: "12:20 - 13:10",
+                title: "才藝 SHOW & 頒發感謝狀",
+                script: `
+                    <h3 class="text-xl font-bold text-blue-600 mb-2">12:20-12:30 長輩才藝show part 1</h3>
+                    <p>剛剛看完百歲人瑞，接下來這位也是國寶級人物！我們74歲的謝奶奶，可以說是『斜槓阿嬤』，能跳能唱又能演！今天她要為我們帶來最經典的歌仔戲，掌聲在哪裡？</p>
+                    <p class="text-center font-bold my-4">（...謝奶奶表演...）</p>
+
+                    <h3 class="text-xl font-bold text-blue-600 mb-2">12:30-12:55 腹語秀 + 魔術表演</h3>
+                    <p>各位，你們相信魔術嗎？你們聽過不用嘴巴也能說話嗎？接下來這位大師級人物—小魔老師，會讓我們見證奇蹟的時刻！請大家眼睛睜大，不要眨眼，不然錯過精彩瞬間我可不管喔！掌聲歡迎！</p>
+                    <p class="text-center font-bold my-4">（...小魔老師表演...）</p>
+
+                    <h3 class="text-xl font-bold text-blue-600 mb-2">12:55-13:10 長輩才藝show part 2</h3>
+                    <p>聽完、看完這麼多精彩表演，腳是不是有點癢了啊？<span class="text-red-500 font-bold">（等候回應）</span>最後這個環節，不准坐著！我們要邀請縣主管，帶大家一起來跳這首<span class="font-bold">《愛情恰恰》</span>！音樂給他催下去！請工作夥伴們一人抓一個...不是啦，是『邀請』一位身邊最活潑的阿公阿嬤，我們舞池中央見！</p>
+                    <p class="text-center font-bold my-4">（...愛情恰恰...）</p>
+                    <hr class="my-4">
+                    <h3 class="text-xl font-bold text-green-600 mb-2">頒發感謝狀 Part 2</h3>
+                    <p>今天能有這麼完美的活動，真的要感謝每一位帶來精彩演出的英雄！首先是我們的人瑞打擊樂團：楊東隆爺爺、許吳菊妹奶奶、朱老土爺爺、方朝才爺爺、朱一省爺爺！</p>
+                    <p>接著是我們最美麗的歌仔戲天后，謝玲珠奶奶！</p>
+                    <p>還有為我們守護荷包的凱基人壽！</p>
+                    <p>以及我們最辛苦的義工團隊，帝群建設股份有限公司！</p>
+                    <p>最後是帶來歡笑與驚奇的小魔老師！</p>
+                    <p>請大家再一次，給他們最熱烈的掌聲！</p>
+                `
+            },
+            {
+                time: "13:10 - 13:20",
+                title: "壽星慶生",
+                script: `
+                    <p>接下來，是一個充滿愛與祝福的時刻。九月出生的帥哥美女在哪裡？讓我看到你們的雙手！<span class="text-red-500 font-bold">（等候回應）</span>哇！這麼多位！今天我們都是一家人，要一起幫你們慶生！</p>
+                    <p>讓我們用最熱烈的掌聲，歡迎本月壽星們上台！同時也邀請張榮發基金會吳景明董事長上台，一起為長輩們送上祝福！</p>
+                    <p><span class="font-bold text-red-600">(提醒工作人員)</span> 背後貼一個大大的壽字，就是九月份的壽星，請義工們協助指引壽星從右側舞台上台唷。</p>
+                     <p><span class="font-bold text-red-600">(提醒工作人員)</span> 人瑞長輩站C位，依序安排貴賓與壽星位置。</p>
+                    <p>在唱歌之前，讓我們大家一起，閉上眼睛，在心裡默許一個願望，把最好的祝福都送給我們的壽星們！好，準備好了嗎？生日快樂歌，預備備，唱！</p>
+                    <p class="text-center font-bold my-4">（...唱生日快樂歌...）</p>
+                     <p class="text-center font-bold my-4">（手持手拿板，拍大合照，大家笑一個！）</p>
+                    <p>請董事長為我們的壽星贈送生日賀禮！也祝所有的壽星，福如東海，壽比南山，天天都像今天一樣開心！</p>
+                `
+            },
+            {
+                time: "13:20 - 賦歸",
+                title: "抽獎 & 賦歸",
+                script: `
+                    <p>親愛的阿公阿嬤、貴賓朋友們，歡樂的時光總是過得特別快，我知道大家最期待的就是這個時候了！那就是——<span class="font-bold">抽獎！</span></p>
+                    <p>所謂『沒中獎是應該，有中獎是賺到』！等一下抽獎，不管有沒有抽到，我們都要給自己跟旁邊的朋友一個熱情的掌聲！</p>
+                     <p>為了讓大家回家順暢，我們會「一次兩桌」來抽獎，抽完的朋友就可以先離場囉！</p>
+                    <h3 class="text-lg font-bold text-blue-600 mt-4">抽籤順序：</h3>
+                    <p class="text-sm">中山1.中山2 -> 中正1.中正2 -> 信義1.信義2 -> 中山3.中山4 -> 公區13.公區8-> 文山5.公區14-> 文山2.文山4-> 文山1.文山3-> 公區12.公-區7-> 公區5.公區6-> 公區11.公區10-> 公區9.公區4-> 公區3.公區2-> 公區1。</p>
+                    <hr class="my-4">
+                    <p><span class="text-red-500 font-bold">（主持人依序喊桌號）</span>好！首先是中山1桌跟中山2桌的朋友！你們的幸運時刻到了！快看看幸運之神有沒有對你微笑！</p>
+                     <p>恭喜中獎的朋友們！也再次感謝大家今天的熱情參與，活動圓滿結束，祝大家一路平安、中秋節快樂！</p>
+                `
+            }
+        ];
+
+        let currentCardIndex = 0;
+        const container = document.getElementById('cueCardContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const cardCounter = document.getElementById('cardCounter');
+
+        // Add transition for smooth content change
+        container.style.transition = 'opacity 0.2s ease-in-out';
+
+        function showCard(index) {
+            const cardData = scriptData[index];
+            
+            // Fade out
+            container.style.opacity = 0;
+
+            setTimeout(() => {
+                // Update content
+                container.innerHTML = `
+                    <div class="prose max-w-none">
+                        <div class="flex justify-between items-center border-b pb-2 mb-4">
+                            <h2 class="text-2xl font-bold text-gray-800 m-0">${cardData.title}</h2>
+                            <span class="text-md font-medium text-gray-500">${cardData.time}</span>
+                        </div>
+                        <div class="text-gray-700 text-lg leading-relaxed">${cardData.script}</div>
+                    </div>
+                `;
+                // Fade in
+                container.style.opacity = 1;
+            }, 200);
+
+            currentCardIndex = index;
+            updateControls();
+        }
+
+        function updateControls() {
+            cardCounter.textContent = `${currentCardIndex + 1} / ${scriptData.length}`;
+            prevBtn.disabled = currentCardIndex === 0;
+            nextBtn.disabled = currentCardIndex === scriptData.length - 1;
+        }
+        
+        function init() {
+            // Initially load the first card without animation
+            const cardData = scriptData[0];
+            container.innerHTML = `
+                <div class="prose max-w-none">
+                    <div class="flex justify-between items-center border-b pb-2 mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800 m-0">${cardData.title}</h2>
+                        <span class="text-md font-medium text-gray-500">${cardData.time}</span>
+                    </div>
+                    <div class="text-gray-700 text-lg leading-relaxed">${cardData.script}</div>
+                </div>
+            `;
+            updateControls();
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentCardIndex > 0) {
+                showCard(currentCardIndex - 1);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentCardIndex < scriptData.length - 1) {
+                showCard(currentCardIndex + 1);
+            }
+        });
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevBtn.click();
+            } else if (e.key === 'ArrowRight') {
+                nextBtn.click();
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
+
